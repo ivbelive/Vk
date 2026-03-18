@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>ВК · Иван</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#141210;
+  --card:#1E1B18;
+  --card2:#252119;
+  --accent:#C4785A;
+  --accent2:#8B4A2F;
+  --text:#F0EBE5;
+  --text2:#A89880;
+  --text3:#6B5E52;
+  --border:#2E2820;
+  --quote:#1A2920;
+  --quote-border:#2D6B4A;
+}
+html,body{min-height:100vh;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;font-size:16px;line-height:1.6}
+
+/* NAV */
+#nav{
+  position:sticky;top:0;z-index:100;
+  background:rgba(20,18,16,0.95);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+  padding:0 4px;
+  display:flex;align-items:center;gap:2px;
+  overflow-x:auto;
+  scrollbar-width:none;
+}
+#nav::-webkit-scrollbar{display:none}
+.nav-btn{
+  flex-shrink:0;
+  padding:12px 14px;
+  font-size:13px;color:var(--text2);
+  background:none;border:none;cursor:pointer;
+  border-bottom:2px solid transparent;
+  white-space:nowrap;
+  transition:color .15s;
+}
+.nav-btn.active{color:var(--accent);border-bottom-color:var(--accent)}
+
+/* PAGES */
+.page{display:none;padding:20px 16px 80px}
+.page.active{display:block}
+
+/* HOME */
+.home-header{
+  padding:28px 0 24px;
+  border-bottom:1px solid var(--border);
+  margin-bottom:24px;
+}
+.home-tag{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+.home-title{font-size:28px;font-weight:300;line-height:1.2;margin-bottom:8px;letter-spacing:-.3px}
+.home-sub{font-size:14px;color:var(--text2);font-weight:300}
+
+.daily-label{
+  font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--text3);margin-bottom:12px;
+}
+.daily-list{display:flex;flex-direction:column;gap:2px;margin-bottom:28px}
+.daily-item{
+  background:var(--card);
+  border-radius:10px;
+  padding:14px 16px;
+  display:flex;align-items:flex-start;gap:12px;
+}
+.daily-dot{
+  width:6px;height:6px;border-radius:50%;
+  background:var(--accent);flex-shrink:0;margin-top:8px;
+}
+.daily-text{font-size:15px;color:var(--text);font-weight:400;line-height:1.4}
+.daily-sub{font-size:12px;color:var(--text2);margin-top:2px}
+
+/* CARDS */
+.card{
+  background:var(--card);
+  border-radius:14px;
+  padding:18px 16px;
+  margin-bottom:12px;
+}
+.card-label{
+  font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--text3);margin-bottom:14px;
+}
+.card-title{font-size:17px;font-weight:500;color:var(--text);margin-bottom:10px}
+
+/* SECTION TITLE */
+.sec-title{
+  font-size:22px;font-weight:300;letter-spacing:-.3px;
+  margin-bottom:6px;color:var(--text);
+}
+.sec-sub{font-size:14px;color:var(--text2);margin-bottom:22px;font-weight:300}
+
+/* QUOTE BLOCK */
+.quote{
+  background:var(--quote);
+  border-left:3px solid var(--quote-border);
+  border-radius:0 10px 10px 0;
+  padding:14px 16px;
+  font-size:15px;color:var(--text);
+  font-weight:300;line-height:1.7;
+  margin:10px 0;
+  white-space:pre-wrap;
+}
+.quote-label{font-size:11px;color:var(--accent);margin-bottom:8px;font-weight:500}
+
+/* VARIANT BLOCK */
+.variant{margin-bottom:16px}
+.variant-tag{
+  display:inline-block;
+  padding:3px 10px;border-radius:20px;
+  background:rgba(196,120,90,.15);
+  color:var(--accent);font-size:11px;font-weight:500;
+  margin-bottom:8px;
+}
+.copy-hint{font-size:11px;color:var(--text3);margin-top:6px;text-align:right}
+
+/* STEP */
+.step{
+  background:var(--card);border-radius:12px;
+  padding:16px;margin-bottom:8px;
+}
+.step-tag{font-size:11px;color:var(--accent);font-weight:600;margin-bottom:4px;letter-spacing:.04em}
+.step-q{font-size:14px;color:var(--text2);margin-bottom:10px;font-style:italic}
+.step-divider{height:1px;background:var(--border);margin:10px 0}
+
+/* OBJECTION */
+.obj{margin-bottom:4px}
+.obj-head{
+  background:var(--card);border-radius:12px;
+  padding:16px;
+  display:flex;justify-content:space-between;align-items:center;
+  cursor:pointer;
+}
+.obj-head-text{font-size:15px;color:var(--text);font-weight:400}
+.obj-arrow{color:var(--text3);font-size:14px;transition:transform .2s}
+.obj-body{
+  background:var(--card2);
+  border-radius:0 0 12px 12px;
+  padding:0 16px;
+  max-height:0;overflow:hidden;
+  transition:max-height .3s ease, padding .3s;
+}
+.obj.open .obj-body{max-height:600px;padding:14px 16px}
+.obj.open .obj-arrow{transform:rotate(90deg)}
+.obj.open .obj-head{border-radius:12px 12px 0 0}
+
+/* CONTENT TYPE */
+.ctype{
+  background:var(--card);border-radius:12px;
+  padding:16px;margin-bottom:8px;cursor:pointer;
+}
+.ctype-head{display:flex;justify-content:space-between;align-items:center}
+.ctype-name{font-size:15px;font-weight:500;color:var(--text)}
+.ctype-body{
+  max-height:0;overflow:hidden;
+  transition:max-height .3s ease, padding .3s;
+}
+.ctype.open .ctype-body{max-height:1200px;padding-top:14px}
+.ctype.open .obj-arrow{transform:rotate(90deg)}
+
+/* RULE */
+.rule{
+  display:flex;align-items:flex-start;gap:12px;
+  padding:14px 0;border-bottom:1px solid var(--border);
+  font-size:15px;color:var(--text);font-weight:300;
+}
+.rule:last-child{border-bottom:none}
+.rule-x{color:var(--accent);font-size:13px;flex-shrink:0;margin-top:2px}
+
+/* HOOK LIST */
+.hook-list{list-style:none;display:flex;flex-direction:column;gap:2px}
+.hook-item{
+  background:var(--card);border-radius:8px;
+  padding:12px 14px;font-size:14px;color:var(--text2);
+  font-style:italic;line-height:1.5;
+}
+
+/* NOTICE */
+.notice{
+  background:rgba(196,120,90,.1);
+  border:1px solid rgba(196,120,90,.2);
+  border-radius:10px;padding:14px 16px;
+  font-size:13px;color:var(--accent);
+  margin-bottom:16px;line-height:1.6;
+}
+
+/* BRANCH */
+.branch{
+  border-left:2px solid var(--accent2);
+  padding-left:14px;margin:12px 0;
+}
+.branch-label{font-size:11px;color:var(--accent);font-weight:600;margin-bottom:10px;letter-spacing:.04em}
+
+/* CRITICAL */
+.critical{
+  background:rgba(180,60,60,.1);
+  border-left:3px solid #B43C3C;
+  border-radius:0 10px 10px 0;
+  padding:14px 16px;margin-bottom:10px;
+}
+.critical-num{font-size:11px;color:#E05555;font-weight:600;margin-bottom:4px}
+.critical-text{font-size:14px;color:var(--text);line-height:1.5}
+.critical-hint{font-size:13px;color:#A05555;margin-top:4px}
+
+/* OPS */
+.ops-step{
+  display:flex;gap:14px;padding:14px 0;
+  border-bottom:1px solid var(--border);
+}
+.ops-step:last-child{border-bottom:none}
+.ops-num{
+  width:26px;height:26px;border-radius:50%;
+  background:rgba(196,120,90,.15);
+  color:var(--accent);font-size:12px;font-weight:600;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;margin-top:1px;
+}
+.ops-text{font-size:15px;color:var(--text);line-height:1.4}
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <button class="nav-btn active" onclick="go('home')">Главная</button>
+  <button class="nav-btn" onclick="go('msg')">Сообщение</button>
+  <button class="nav-btn" onclick="go('spin')">SPIN</button>
+  <button class="nav-btn" onclick="go('obj')">Возражения</button>
+  <button class="nav-btn" onclick="go('content')">Контент</button>
+  <button class="nav-btn" onclick="go('ops')">Съёмка</button>
+  <button class="nav-btn" onclick="go('rules')">Правила</button>
+</nav>
+
+<!-- ═══════════ ГЛАВНАЯ ═══════════ -->
+<div class="page active" id="page-home">
+  <div class="home-header">
+    <div class="home-tag">ВКонтакте · Петербург</div>
+    <div class="home-title">Портретные<br>съёмки</div>
+    <div class="home-sub">80к за месяц · 0 → 5000 подписчиков</div>
+  </div>
+
+  <div class="daily-label">Каждый день — без исключений</div>
+  <div class="daily-list">
+    <div class="daily-item">
+      <div class="daily-dot"></div>
+      <div>
+        <div class="daily-text">Добавить 20–30 девушек в друзья</div>
+        <div class="daily-sub">Из целевых групп СПб</div>
+      </div>
+    </div>
+    <div class="daily-item">
+      <div class="daily-dot"></div>
+      <div>
+        <div class="daily-text">Лайкнуть 10–15 постов у ЦА</div>
+      </div>
+    </div>
+    <div class="daily-item">
+      <div class="daily-dot"></div>
+      <div>
+        <div class="daily-text">2–3 живых комментария в группах СПб</div>
+      </div>
+    </div>
+    <div class="daily-item">
+      <div class="daily-dot"></div>
+      <div>
+        <div class="daily-text">1 сторис — процесс, атмосфера, живой момент</div>
+      </div>
+    </div>
+    <div class="daily-item">
+      <div class="daily-dot"></div>
+      <div>
+        <div class="daily-text">Написать первое сообщение новым добавленным</div>
+        <div class="daily-sub">Вкладка «Сообщение» → скопировать вариант</div>
+      </div>
+    </div>
+    <div class="daily-item">
+      <div class="daily-dot"></div>
+      <div>
+        <div class="daily-text">Ответить на все диалоги в личке</div>
+        <div class="daily-sub">Вкладка «SPIN» → вести по шагам</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="daily-label">3 раза в неделю</div>
+  <div class="daily-list">
+    <div class="daily-item">
+      <div class="daily-dot"></div>
+      <div>
+        <div class="daily-text">Опубликовать пост</div>
+        <div class="daily-sub">Пн / Ср / Пт — вкладка «Контент»</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="daily-label">Раз в 5–7 дней</div>
+  <div class="daily-list">
+    <div class="daily-item">
+      <div class="daily-dot"></div>
+      <div>
+        <div class="daily-text">Оффер-пост с ограничением по датам</div>
+        <div class="daily-sub">Тип 5 во вкладке «Контент»</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ СООБЩЕНИЕ ═══════════ -->
+<div class="page" id="page-msg">
+  <div class="sec-title">Первое сообщение</div>
+  <div class="sec-sub">Она подписалась или ты добавил сам. Тон — тепло и просто, как знакомый.</div>
+
+  <div class="card">
+    <div class="card-label">Вариант A — универсальный</div>
+    <div class="quote">Привет, я Иван — снимаю портреты в Петербурге.
+
+Ко мне приходят не за фотографиями. А за ощущением, которое в обычной жизни почти не случается — когда всё внимание только на тебе. Без ролей, без «надо», без спешки.
+
+Два часа где можно просто быть собой. И остаётся не только кадр — остаётся состояние и восторг от окружающих.
+
+Если откликается — напиши 🙂</div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">Вариант B — вопрос который задевает</div>
+    <div class="quote">Привет! Я Иван, фотограф в Петербурге. Скажи — когда ты последний раз делала что-то только для себя? Не для семьи, не по делу — просто для себя. Я снимаю именно для этого. Если интересно — расскажу.</div>
+  </div>
+
+  <div class="notice">Первое сообщение нельзя копировать 1 в 1 всегда.<br>Если есть что-то в её профиле — начни с наблюдения о ней. Иначе доверие = 0.</div>
+</div>
+
+<!-- ═══════════ SPIN ═══════════ -->
+<div class="page" id="page-spin">
+  <div class="sec-title">Диалог · SPIN</div>
+  <div class="sec-sub">Цель — не продать, а разговорить. Каждый вопрос открывает следующий шаг.</div>
+
+  <div class="step">
+    <div class="step-tag">ШАГ 1 — S · Ситуация</div>
+    <div class="step-q">Выяснить контекст, не давить</div>
+    <div class="quote">У тебя есть интересный контраст — вроде обычные фото, без позирования, а внимание на себе всё равно держишь.
+
+Ты сама вообще часто выбираешь что-то делать чисто для себя?</div>
+    <div class="step-divider"></div>
+    <div class="quote-label">или мягче:</div>
+    <div class="quote">Есть фотографии, которые вам нравятся — где вы себе нравитесь?</div>
+  </div>
+
+  <div class="branch">
+    <div class="branch-label">🔻 ВЕТКА 1 — если «редко / нет / не особо»</div>
+
+    <div class="step">
+      <div class="step-tag">P — Проблема</div>
+      <div class="quote">А бывает ощущение, что всё время уходит на дела, работу, кого-то ещё — а на себя как будто не остаётся?</div>
+    </div>
+
+    <div class="step">
+      <div class="step-tag">I — Следствие</div>
+      <div class="quote">И в какой-то момент ловишь себя на мысли, что даже не помнишь, когда в последний раз просто нравилась себе?</div>
+      <div class="step-divider"></div>
+      <div class="quote-label">или мягче:</div>
+      <div class="quote">Иногда как будто теряется ощущение себя, да?</div>
+    </div>
+
+    <div class="step">
+      <div class="step-tag">N — Ценность</div>
+      <div class="quote">Если представить, что можно на пару часов выпасть из всего этого и просто побыть в центре внимания, без спешки и ролей — тебе это вообще откликается?</div>
+    </div>
+
+    <div class="step">
+      <div class="step-tag">Закрытие</div>
+      <div class="quote">Я как раз делаю такие съёмки — больше про состояние и опыт, чем про фото. Могу рассказать, как это проходит.</div>
+    </div>
+  </div>
+
+  <div class="branch">
+    <div class="branch-label">🔻 ВЕТКА 2 — если «я живу для себя / в ресурсе»</div>
+
+    <div class="step">
+      <div class="step-tag">Углубление</div>
+      <div class="quote">Круто, это чувствуется, кстати.
+
+А что тебе больше всего даёт это ощущение «я в себе»? Это больше внутреннее состояние или какие-то конкретные моменты?</div>
+    </div>
+
+    <div class="step">
+      <div class="step-tag">Усиление</div>
+      <div class="quote">Понял. Я просто замечаю, что даже у тех, кто уже в контакте с собой, редко бывает момент, где это можно увидеть со стороны. Не только почувствовать, а прямо увидеть.</div>
+    </div>
+
+    <div class="step">
+      <div class="step-tag">N — Ценность</div>
+      <div class="quote">И если есть возможность прожить это через внимание к себе, когда ты в центре и это отражается — обычно это совсем другой уровень ощущения. Откликается?</div>
+    </div>
+
+    <div class="step">
+      <div class="step-tag">Закрытие</div>
+      <div class="quote">Я как раз делаю такие съёмки — не чтобы «создать образ», а чтобы подсветить то, что уже есть. Если хочешь, расскажу подробнее.</div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-tag">ШАГ 5 — Называешь цену</div>
+    <div class="step-q">Когда чувствуешь интерес — просто говоришь</div>
+    <div class="quote">Съёмка длится 1,5–2 часа, я работаю в Петербурге. Стоимость — [цена] ₽. Включает подготовку, саму съёмку и обработку [количество] фотографий. Если хочешь — расскажу подробнее как всё проходит.</div>
+  </div>
+
+  <div class="step">
+    <div class="step-tag">ШАГ 6 — Бронь</div>
+    <div class="quote">Если нравится идея — могу держать для тебя дату. Скажи когда удобно, посмотрим что есть 🙂</div>
+  </div>
+
+  <div class="card-label" style="margin-top:20px;margin-bottom:12px">3 критических замечания</div>
+
+  <div class="critical">
+    <div class="critical-num">1 · Темп</div>
+    <div class="critical-text">Если стрелять сообщениями подряд — всё, ты бот.</div>
+    <div class="critical-hint">Паузы = половина успеха</div>
+  </div>
+  <div class="critical">
+    <div class="critical-num">2 · Интонация</div>
+    <div class="critical-text">Это не допрос и не коучинг.</div>
+    <div class="critical-hint">Ты не «ведёшь по воронке» — ты разговариваешь</div>
+  </div>
+  <div class="critical">
+    <div class="critical-num">3 · Кастомизация</div>
+    <div class="critical-text">Первое сообщение нельзя копировать 1 в 1.</div>
+    <div class="critical-hint">Если наблюдение мимо — доверие = 0, и весь SPIN бесполезен</div>
+  </div>
+</div>
+
+<!-- ═══════════ ВОЗРАЖЕНИЯ ═══════════ -->
+<div class="page" id="page-obj">
+  <div class="sec-title">Возражения</div>
+  <div class="sec-sub">Нажми на возражение — откроется ответ.</div>
+
+  <div class="obj" onclick="toggleObj(this)">
+    <div class="obj-head">
+      <div class="obj-head-text">«Дорого»</div>
+      <div class="obj-arrow">›</div>
+    </div>
+    <div class="obj-body">
+      <div class="quote-label">Не оправдывайся. Переведи разговор на ценность.</div>
+      <div class="quote">Да, это не самая дешёвая съёмка. Я работаю вдумчиво, не в потоке — у меня мало клиентов в месяц, зато каждой уделяю время. Давай расскажу что именно входит — и ты сама решишь, стоит ли оно того для тебя.</div>
+      <div class="quote-label" style="margin-top:10px">или короче:</div>
+      <div class="quote">Это подарок себе, который остаётся навсегда. Я объясню что входит — ты сама поймёшь.</div>
+    </div>
+  </div>
+
+  <div class="obj" onclick="toggleObj(this)">
+    <div class="obj-head">
+      <div class="obj-head-text">«Я не фотогенична»</div>
+      <div class="obj-arrow">›</div>
+    </div>
+    <div class="obj-body">
+      <div class="quote-label">Это самое частое. Отвечай уверенно.</div>
+      <div class="quote">Это говорит почти каждая вторая клиентка — и почти каждая потом удивляется результату. Моя работа — найти твой свет и твой угол. Я не снимаю «красивость», я снимаю живого человека.</div>
+      <div class="quote-label" style="margin-top:10px">или:</div>
+      <div class="quote">Фотогеничность — это не про внешность, это про то как человек себя чувствует в кадре. Я этим и занимаюсь — помогаю почувствовать себя свободно.</div>
+    </div>
+  </div>
+
+  <div class="obj" onclick="toggleObj(this)">
+    <div class="obj-head">
+      <div class="obj-head-text">«Стесняюсь / боюсь камеры»</div>
+      <div class="obj-arrow">›</div>
+    </div>
+    <div class="obj-body">
+      <div class="quote-label">Говори из опыта, не убеждай.</div>
+      <div class="quote">Стеснение — это нормально, у большинства так в начале. Обычно через 15–20 минут оно проходит само — просто разговариваем, двигаемся, я не тороплю. Многие говорят что это было лучшее что они для себя делали.</div>
+    </div>
+  </div>
+
+  <div class="obj" onclick="toggleObj(this)">
+    <div class="obj-head">
+      <div class="obj-head-text">«Подумаю» / «Потом»</div>
+      <div class="obj-arrow">›</div>
+    </div>
+    <div class="obj-body">
+      <div class="quote-label">Не дави. Оставь дверь открытой.</div>
+      <div class="quote">Конечно, не тороплю. Если хочешь — могу держать дату ещё пару дней, просто напиши когда будешь готова 🙂</div>
+      <div class="quote-label" style="margin-top:10px">если совсем тихо:</div>
+      <div class="quote">Окей, без спешки. Если будут вопросы — пиши, я здесь 🙂</div>
+    </div>
+  </div>
+
+  <div class="obj" onclick="toggleObj(this)">
+    <div class="obj-head">
+      <div class="obj-head-text">«Не интересно» / молчание</div>
+      <div class="obj-arrow">›</div>
+    </div>
+    <div class="obj-body">
+      <div class="quote-label">Не переубеждай. Один мягкий финал.</div>
+      <div class="quote">Окей, без проблем 🙂 Если когда-нибудь появится настроение — буду рад.</div>
+    </div>
+  </div>
+
+  <div class="obj" onclick="toggleObj(this)">
+    <div class="obj-head">
+      <div class="obj-head-text">«Муж фотографирует»</div>
+      <div class="obj-arrow">›</div>
+    </div>
+    <div class="obj-body">
+      <div class="quote-label">Не конкурируй. Покажи другое.</div>
+      <div class="quote">Это здорово! Снимки близкого человека — это одно. Но иногда хочется побыть в кадре совсем для себя, без контекста семьи. Вот это я и делаю 🙂</div>
+    </div>
+  </div>
+
+  <div class="obj" onclick="toggleObj(this)">
+    <div class="obj-head">
+      <div class="obj-head-text">«Нет времени»</div>
+      <div class="obj-arrow">›</div>
+    </div>
+    <div class="obj-body">
+      <div class="quote">Съёмка занимает 1,5–2 часа. Можно в выходной, можно вечером. Я гибко подстраиваюсь под твой график — скажи когда удобно, посмотрим.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ КОНТЕНТ ═══════════ -->
+<div class="page" id="page-content">
+  <div class="sec-title">Контент</div>
+  <div class="sec-sub">12 типов постов + банк хуков. Нажми на тип — откроется структура и пример.</div>
+
+  <div class="ctype" onclick="toggleCtype(this)">
+    <div class="ctype-head"><div class="ctype-name">Тип 1 — До / после</div><div class="obj-arrow">›</div></div>
+    <div class="ctype-body">
+      <div class="quote-label">Структура</div>
+      <div style="font-size:14px;color:var(--text2);line-height:1.7;margin-bottom:10px">1. Короткое описание — кто она, что останавливало<br>2. Что произошло на съёмке<br>3. Её слова или реакция<br>4. Фото</div>
+      <div class="quote-label">Пример</div>
+      <div class="quote">Она написала: «я никогда не снималась, не знаю как себя вести».
+Пришла зажатой. Ушла с 40 фотографиями и улыбкой до ушей.
+Таня, бухгалтер. Петербург.
+[фото]</div>
+    </div>
+  </div>
+
+  <div class="ctype" onclick="toggleCtype(this)">
+    <div class="ctype-head"><div class="ctype-name">Тип 2 — Эмоция / «Это нормально»</div><div class="obj-arrow">›</div></div>
+    <div class="ctype-body">
+      <div class="quote-label">Структура</div>
+      <div style="font-size:14px;color:var(--text2);line-height:1.7;margin-bottom:10px">1. Называешь страх прямо<br>2. Говоришь что это нормально<br>3. Как это выглядит на съёмке<br>4. Приглашение написать</div>
+      <div class="quote-label">Пример</div>
+      <div class="quote">Большинство девушек приходят ко мне с одной мыслью: «я не фотогенична».
+Это нормально. Я это слышу почти каждый раз.
+Фотогеничность — это не про внешность. Это про то, как человек себя чувствует в кадре. Моя работа — помочь это почувствовать.
+Если откликается — напиши. Расскажу как всё проходит 🙂</div>
+    </div>
+  </div>
+
+  <div class="ctype" onclick="toggleCtype(this)">
+    <div class="ctype-head"><div class="ctype-name">Тип 3 — BTS · За кулисами</div><div class="obj-arrow">›</div></div>
+    <div class="ctype-body">
+      <div class="quote-label">Структура</div>
+      <div style="font-size:14px;color:var(--text2);line-height:1.7;margin-bottom:10px">1. Один живой момент со съёмки<br>2. Без пафоса — как есть<br>3. Короткий текст + фото/видео</div>
+      <div class="quote-label">Пример</div>
+      <div class="quote">Сегодня снимали в [локация]. Первые 10 минут она стояла и не знала куда смотреть. Потом что-то щёлкнуло — и вот эти кадры.
+[фото/видео]</div>
+    </div>
+  </div>
+
+  <div class="ctype" onclick="toggleCtype(this)">
+    <div class="ctype-head"><div class="ctype-name">Тип 4 — Отзыв</div><div class="obj-arrow">›</div></div>
+    <div class="ctype-body">
+      <div class="quote-label">Структура</div>
+      <div style="font-size:14px;color:var(--text2);line-height:1.7;margin-bottom:10px">1. Скрин или цитата<br>2. Одна строка — кто это, что снимали</div>
+      <div class="quote-label">Пример</div>
+      <div class="quote">«Иван, я не ожидала что получится так. Я вообще не люблю фотографироваться — а тут смотрю и не узнаю себя. Спасибо огромное»
+
+Марина, первая портретная съёмка. Петербург.</div>
+    </div>
+  </div>
+
+  <div class="ctype" onclick="toggleCtype(this)">
+    <div class="ctype-head"><div class="ctype-name">Тип 5 — Оффер · раз в 5–7 дней</div><div class="obj-arrow">›</div></div>
+    <div class="ctype-body">
+      <div class="quote-label">Структура</div>
+      <div style="font-size:14px;color:var(--text2);line-height:1.7;margin-bottom:10px">1. Одна строка — для кого это<br>2. Что получит<br>3. Мягкое ограничение<br>4. Призыв написать</div>
+      <div class="quote-label">Пример</div>
+      <div class="quote">Если ты давно думаешь о такой съёмке — сейчас хороший момент.
+1,5–2 часа в Петербурге. 30–40 живых фотографий. Без опыта — я веду мягко.
+В [месяц] есть [N] свободных дат. Если интересно — напиши, расскажу подробнее 🙂</div>
+    </div>
+  </div>
+
+  <div class="ctype" onclick="toggleCtype(this)">
+    <div class="ctype-head"><div class="ctype-name">Тип 6 — «Ты узнаёшь себя?»</div><div class="obj-arrow">›</div></div>
+    <div class="ctype-body">
+      <div class="quote-label">Пример</div>
+      <div class="quote">Ты сохраняешь чужие съёмки, но сама не записываешься
+Думаешь «надо сначала похудеть / подготовиться»
+Смотришь на себя только на случайных фото
+Всё время для кого-то, но не для себя
+
+Узнала себя хотя бы в одном?</div>
+    </div>
+  </div>
+
+  <div class="ctype" onclick="toggleCtype(this)">
+    <div class="ctype-head"><div class="ctype-name">Тип 7 — Разрушение мифа</div><div class="obj-arrow">›</div></div>
+    <div class="ctype-body">
+      <div class="quote-label">Пример</div>
+      <div class="quote">«Мне нужно уметь позировать, чтобы прийти на съёмку»
+
+Нет.
+Если бы все умели — моя работа была бы не нужна 🙂
+
+На съёмке я веду и подсказываю.
+Тебе не нужно «уметь» — достаточно просто быть.
+
+Если откликается — напиши.</div>
+    </div>
+  </div>
+
+  <div class="ctype" onclick="toggleCtype(this)">
+    <div class="ctype-head"><div class="ctype-name">Тип 8 — Микро-инсайт</div><div class="obj-arrow">›</div></div>
+    <div class="ctype-body">
+      <div class="quote-label">Пример</div>
+      <div class="quote">Интересно наблюдать:
+самые сильные кадры получаются не тогда, когда человек старается выглядеть красиво
+
+а когда он в какой-то момент забывает про камеру
+
+обычно это 15–20 минута съёмки</div>
+    </div>
+  </div>
+
+  <div class="ctype" onclick="toggleCtype(this)">
+    <div class="ctype-head"><div class="ctype-name">Тип 9 — Ожидание / реальность</div><div class="obj-arrow">›</div></div>
+    <div class="ctype-body">
+      <div class="quote-label">Пример</div>
+      <div class="quote">До: «я буду чувствовать себя неловко»
+Во время: «почему это оказалось так спокойно?»
+
+До: «я не умею позировать»
+Во время: «а, так можно просто двигаться и дышать»
+
+Съёмка почти всегда проходит не так, как её представляют 🙂</div>
+    </div>
+  </div>
+
+  <div class="ctype" onclick="toggleCtype(this)">
+    <div class="ctype-head"><div class="ctype-name">Тип 10 — Момент после съёмки</div><div class="obj-arrow">›</div></div>
+    <div class="ctype-body">
+      <div class="quote-label">Пример</div>
+      <div class="quote">Самый частый момент после съёмки —
+когда человек листает фотографии и сначала молчит
+
+а потом говорит:
+«это точно я?»
+
+И вот это ощущение — самое ценное</div>
+    </div>
+  </div>
+
+  <div class="ctype" onclick="toggleCtype(this)">
+    <div class="ctype-head"><div class="ctype-name">Тип 11 — Наблюдение про женщин</div><div class="obj-arrow">›</div></div>
+    <div class="ctype-body">
+      <div class="quote-label">Пример</div>
+      <div class="quote">Замечаю, что многие женщины
+годами откладывают что-то для себя
+
+как будто сначала нужно всё закрыть, всем помочь
+и только потом можно
+
+но этого «потом» обычно не случается</div>
+    </div>
+  </div>
+
+  <div class="ctype" onclick="toggleCtype(this)">
+    <div class="ctype-head"><div class="ctype-name">Тип 12 — Мини-история</div><div class="obj-arrow">›</div></div>
+    <div class="ctype-body">
+      <div class="quote-label">Пример</div>
+      <div class="quote">Вчера на съёмке был момент —
+она сначала всё время спрашивала «нормально ли я стою»
+
+а потом в какой-то момент просто перестала
+
+и стало совсем по-другому</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <div class="card-label">Банк хуков — первая строка поста</div>
+    <ul class="hook-list">
+      <li class="hook-item">«Я всё время для других. А для себя — потом»</li>
+      <li class="hook-item">«Когда ты в последний раз нравилась себе на фото?»</li>
+      <li class="hook-item">«Когда ты в последний раз делала что-то только для себя?»</li>
+      <li class="hook-item">«Хочу съёмку. Но каждый раз откладываю»</li>
+      <li class="hook-item">«Я не некрасивая. Я просто не знаю, что делать перед камерой»</li>
+      <li class="hook-item">«У меня нет ни одной фотографии, которая мне правда нравится»</li>
+      <li class="hook-item">«Я не люблю фотографироваться… но всё равно хочу»</li>
+      <li class="hook-item">«Тебе не нужно уметь позировать»</li>
+      <li class="hook-item">«Стеснение — это не проблема, это точка старта»</li>
+      <li class="hook-item">«Она пришла зажатой. Ушла другой.»</li>
+      <li class="hook-item">«Замечаю, что многие девушки хотят съёмку, но не доходят»</li>
+      <li class="hook-item">«Почти каждая вторая говорит: "я не фотогенична"»</li>
+      <li class="hook-item">«Ты не обязана становиться лучше, чтобы позволить себе съёмку»</li>
+      <li class="hook-item">«Съёмку откладывают не из-за времени»</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ═══════════ СЪЁМКА ═══════════ -->
+<div class="page" id="page-ops">
+  <div class="sec-title">Операционка</div>
+  <div class="sec-sub">От заявки до сдачи. Шаблоны для копипаста.</div>
+
+  <div class="card">
+    <div class="card-label">До съёмки</div>
+    <div class="ops-step"><div class="ops-num">1</div><div class="ops-text">Отправить бриф-анкету — образы, локации, пожелания, страхи</div></div>
+    <div class="ops-step"><div class="ops-num">2</div><div class="ops-text">Подписать договор + предоплата</div></div>
+    <div class="ops-step"><div class="ops-num">3</div><div class="ops-text">Отправить чеклист подготовки клиентке</div></div>
+    <div class="ops-step"><div class="ops-num">4</div><div class="ops-text">Напомнить за день</div></div>
+    <div class="quote-label" style="margin-top:14px">Напоминание за день</div>
+    <div class="quote">Привет! Напоминаю — завтра [время], [место]. Если есть вопросы по образу или вещам — пиши, помогу разобраться 🙂 Жду тебя!</div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">День съёмки</div>
+    <div class="ops-step"><div class="ops-num">1</div><div class="ops-text">Первые 10–15 минут — просто поговорить, снять напряжение</div></div>
+    <div class="ops-step"><div class="ops-num">2</div><div class="ops-text">Объяснить как будет проходить съёмка</div></div>
+    <div class="ops-step"><div class="ops-num">3</div><div class="ops-text">Не торопить</div></div>
+    <div class="ops-step"><div class="ops-num">4</div><div class="ops-text">Снять BTS для паблика — спросить согласие заранее</div></div>
+    <div class="ops-step"><div class="ops-num">5</div><div class="ops-text">В конце показать несколько кадров прямо на экране</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">После съёмки</div>
+    <div class="ops-step"><div class="ops-num">1</div><div class="ops-text">Сдать материал в срок</div></div>
+    <div class="ops-step"><div class="ops-num">2</div><div class="ops-text">Получить оставшиеся выплаты если ещё не получил</div></div>
+    <div class="quote-label" style="margin-top:14px">Сообщение при сдаче</div>
+    <div class="quote">[Имя], привет! Готово 🙂 Отправляю ссылку на папку — [ссылка]. Буду рад если напишешь пару слов о том как тебе прошло — мне важно знать. И если есть подруги, которым откликается такая съёмка — буду благодарен за рекомендацию 🙏</div>
+    <div class="quote-label" style="margin-top:12px">Запрос отзыва — если молчит</div>
+    <div class="quote">[Имя], привет! Как фотографии — нашла что-то любимое? 🙂 Если не сложно — напиши пару слов о том как тебе был процесс. Это очень помогает.</div>
+  </div>
+</div>
+
+<!-- ═══════════ ПРАВИЛА ═══════════ -->
+<div class="page" id="page-rules">
+  <div class="sec-title">Правила работы</div>
+  <div class="sec-sub">Не обсуждаются.</div>
+  <div class="card">
+    <div class="rule"><div class="rule-x">✕</div>Не снижать цену под давлением</div>
+    <div class="rule"><div class="rule-x">✕</div>Не работать без предоплаты</div>
+    <div class="rule"><div class="rule-x">✕</div>Не работать без договора</div>
+    <div class="rule"><div class="rule-x">✕</div>Не публиковать фото без письменного согласия</div>
+    <div class="rule"><div class="rule-x">✕</div>Не делать правки сверх оговорённого бесплатно</div>
+    <div class="rule"><div class="rule-x">✕</div>Не откладывать публикации из-за перфекционизма</div>
+    <div class="rule"><div class="rule-x">✕</div>Не извиняться за цену</div>
+  </div>
+</div>
+
+<script>
+function go(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  event.currentTarget.classList.add('active');
+  window.scrollTo(0,0);
+}
+function toggleObj(el){
+  el.classList.toggle('open');
+}
+function toggleCtype(el){
+  el.classList.toggle('open');
+  el.querySelector('.obj-arrow').style.transform=el.classList.contains('open')?'rotate(90deg)':'';
+}
+</script>
+</body>
+</html>
